@@ -343,6 +343,40 @@ input[type=file]{
   transition:transform .08s ease;
 }
 .tap-btn:active{transform:scale(.97)}
+
+/* ===== سبحة حبّات ===== */
+.rosary{width:min(330px,88vw); margin:4px auto 2px; cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; outline:none; border-radius:24px}
+.rosary:focus-visible{box-shadow:0 0 0 3px var(--gold-line)}
+.rosary svg{width:100%; height:auto; display:block; overflow:visible}
+.ros-str{fill:none; stroke:var(--gold,#a8842a); stroke-width:1.6; stroke-opacity:.8}
+.ros-bead .b{fill:#176b57; stroke:rgba(0,0,0,.2); stroke-width:.8; transition:fill .18s}
+.ros-bead .h{fill:#fff; opacity:.38}
+.ros-bead.on .b{fill:#c9a33e}
+.ros-bead.cur .b{stroke:#fff6d6; stroke-width:1.8}
+.ros-bead .bw{transform-box:fill-box; transform-origin:center}
+.ros-bead.pop .bw{animation:rosPop .34s cubic-bezier(.34,1.56,.64,1)}
+@keyframes rosPop{0%{transform:scale(1)}45%{transform:scale(1.7)}100%{transform:scale(1)}}
+.rosary.flash .ros-bead.on .b{animation:rosFlash .7s ease}
+@keyframes rosFlash{0%,100%{fill:#c9a33e}40%{fill:#fff1b8}}
+.ros-imam .b{fill:#8a6a1c; stroke:rgba(0,0,0,.25); stroke-width:.8}
+.ros-imam .h{fill:#fff; opacity:.4}
+.ros-small .b{fill:#176b57; stroke:rgba(0,0,0,.2); stroke-width:.6}
+.ros-tassel{stroke:#c9a33e; stroke-width:1.5; stroke-linecap:round}
+.ros-cap{fill:#8a6a1c}
+.ros-count{font-family:"Cairo",sans-serif; font-size:54px; font-weight:700; fill:var(--emerald); font-variant-numeric:tabular-nums}
+.ros-sub{font-family:"Cairo",sans-serif; font-size:15px; fill:var(--ink-soft)}
+.ros-hint{font-family:"Cairo",sans-serif; font-size:12px; fill:var(--ink-soft); opacity:.85}
+html[data-theme=dark] .ros-bead .b{fill:#2f7d68}
+html[data-theme=dark] .ros-bead.on .b{fill:#e0c374}
+html[data-theme=dark] .ros-imam .b,html[data-theme=dark] .ros-cap{fill:#c9a33e}
+html[data-theme=dark] .ros-small .b{fill:#2f7d68}
+html[data-theme=dark] .ros-count{fill:#e9cd7f}
+
+/* ===== تحكم يدوي للبوصلة (للأجهزة اللي مفيهاش حساس) ===== */
+.compass-manual{width:100%; max-width:300px; text-align:center}
+.compass-manual input[type=range]{width:100%; margin:6px 0 2px; accent-color:var(--emerald-2,#0d5a49); direction:ltr}
+.compass-manual .muted{font-size:12.5px}
+
 .tap-btn .count{font-family:"Cairo",sans-serif; font-size:58px; font-weight:700; color:var(--emerald); line-height:1; font-variant-numeric:tabular-nums}
 .tap-btn .hint{font-size:12.5px; color:var(--ink-soft); margin-top:6px}
 
@@ -1318,21 +1352,27 @@ function setCompassState(st){
   compassState = st;
   var el = document.getElementById('compass-state');
   var btn = document.getElementById('btn-compass');
+  var man = document.getElementById('compass-manual');
   var deg = Math.round(compassBearingNow()).toLocaleString('ar-EG');
+  var insecure = (typeof window.isSecureContext !== 'undefined' && window.isSecureContext === false);
   var msg = '';
-  if (st === 'idle') msg = 'اضغط «شغّل البوصلة» واسمح للمتصفح، وسيب الموبايل أفقي.';
+  if (st === 'idle') msg = 'اضغط «شغّل البوصلة» واسمح للمتصفح بالوصول لحساس الاتجاه، وسيب الموبايل أفقي.';
   else if (st === 'asking') msg = 'بستأذن من المتصفح للوصول لحساس الاتجاه…';
   else if (st === 'waiting') msg = 'بستنى إشارة من حساس الاتجاه…';
   else if (st === 'active') msg = 'البوصلة شغالة. لو الاتجاه باين غلط، لُف الموبايل على شكل ٨ مرتين أو اضغط «إعادة المعايرة».';
-  else if (st === 'relative') msg = 'حساس الجهاز ده مش بيدي اتجاه الشمال. القبلة على ' + deg + '° من الشمال: افتح الخريطة أو تطبيق بوصلة تاني واتجه للرقم ده.';
-  else if (st === 'nosensor') msg = 'الجهاز ده مفيهوش بوصلة. القبلة على ' + deg + '° من الشمال: افتح الخريطة أو تطبيق بوصلة تاني واتجه للرقم ده.';
-  else if (st === 'denied') msg = 'المتصفح رفض إذن الحساس. اسمح بالحركة والاتجاه من إعدادات المتصفح وبعدين اضغط «إعادة المعايرة». أو استخدم الرقم: القبلة على ' + deg + '° من الشمال.';
+  else if (st === 'relative') msg = 'حساس الجهاز ده مش بيدي اتجاه الشمال الحقيقي. القبلة على ' + deg + '° من الشمال. تقدر تحرّك الشريط اللي تحت وتظبط الاتجاه اللي قدامك بنفسك.';
+  else if (st === 'nosensor') msg = (insecure ? 'البوصلة بتشتغل بس لو الصفحة مفتوحة من رابط https. ' : 'الجهاز ده (غالباً لابتوب) مفيهوش حساس بوصلة. ') +
+    'القبلة على ' + deg + '° من الشمال. تقدر تحرّك الشريط اللي تحت وتظبط الاتجاه اللي قدامك بنفسك.';
+  else if (st === 'denied') msg = 'المتصفح رفض إذن الحساس. اسمح بالحركة والاتجاه من إعدادات المتصفح وبعدين اضغط «شغّل البوصلة». أو استخدم الرقم: القبلة على ' + deg + '° من الشمال.';
   if (el){
     el.textContent = msg;
     el.className = 'compass-state' + (st === 'active' ? ' on' : '') + ((st === 'denied' || st === 'nosensor') ? ' off' : '');
   }
   if (btn) btn.style.display = (st === 'active' || st === 'waiting' || st === 'asking') ? 'none' : '';
+  if (man) man.style.display = (st === 'nosensor' || st === 'relative' || st === 'denied') ? '' : 'none';
 }
+
+var compassSensor = null, compassRaf = 0;
 
 function stopCompass(){
   if (compassListening){
@@ -1340,7 +1380,64 @@ function stopCompass(){
     window.removeEventListener('deviceorientation', onOrient, true);
     compassListening = false;
   }
+  if (compassSensor){ try { compassSensor.stop(); } catch(e){} compassSensor = null; }
   if (compassTimer){ clearTimeout(compassTimer); compassTimer = null; }
+  if (compassRaf){ try { cancelAnimationFrame(compassRaf); } catch(e){} compassRaf = 0; }
+}
+
+/* زاوية دوران الشاشة (عشان البوصلة تشتغل وهو أفقي كمان) */
+function screenAngle(){
+  try { if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle; } catch(e){}
+  if (typeof window.orientation === 'number') return window.orientation;
+  return 0;
+}
+
+/* اتجاه الجهاز من alpha/beta/gamma مع تعويض الميل:
+   لو الموبايل مفرود نستخدم اتجاه الحافة العلوية، ولو واقف نستخدم اتجاه الكاميرا الخلفية */
+function tiltHeading(alpha, beta, gamma){
+  var r = Math.PI / 180, a = alpha * r, b = beta * r, g = gamma * r;
+  var cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
+  var e, n;
+  if (Math.abs(cB * cG) > 0.7){ e = -sA * cB; n = cA * cB; }
+  else { e = -cA * sG - sA * sB * cG; n = -sA * sG + cA * sB * cG; }
+  return (Math.atan2(e, n) * 180 / Math.PI + 360) % 360;
+}
+
+function quatHeading(q){
+  var x = q[0], y = q[1], z = q[2], w = q[3], e, n;
+  if (Math.abs(1 - 2 * (x * x + y * y)) > 0.7){ e = 2 * (x * y - z * w); n = 1 - 2 * (x * x + z * z); }
+  else { e = -2 * (x * z + y * w); n = -2 * (y * z - x * w); }
+  return (Math.atan2(e, n) * 180 / Math.PI + 360) % 360;
+}
+
+function pushHeading(h){
+  if (h == null || isNaN(h)) return;
+  h = ((h % 360) + 360) % 360;
+  if (qiblaHeading == null) qiblaHeading = h;
+  else {
+    var d = ((h - qiblaHeading + 540) % 360) - 180;
+    qiblaHeading = ((qiblaHeading + d * 0.25) % 360 + 360) % 360;
+  }
+  if (compassState !== 'active') setCompassState('active');
+  if (!compassRaf){
+    compassRaf = requestAnimationFrame(function(){ compassRaf = 0; updateCompass(); });
+  }
+}
+
+function startGenericSensor(){
+  if (typeof window.AbsoluteOrientationSensor !== 'function') return false;
+  try {
+    var s = new window.AbsoluteOrientationSensor({ frequency: 30, referenceFrame: 'screen' });
+    s.addEventListener('reading', function(){
+      if (!s.quaternion) return;
+      compassGot++; compassAbs++;
+      pushHeading(quatHeading(s.quaternion));
+    });
+    s.addEventListener('error', function(){});
+    s.start();
+    compassSensor = s;
+    return true;
+  } catch(e){ return false; }
 }
 
 function startCompass(){
@@ -1352,27 +1449,40 @@ function startCompass(){
   compassListening = true;
   compassTimer = setTimeout(function(){
     compassTimer = null;
-    if (compassState === 'active' || compassState === 'relative') return;
-    if (compassGot > 0 && compassAbs === 0) setCompassState('relative');
-    else setCompassState('nosensor');
+    if (compassState === 'active') return;
+    /* مفيش اتجاه مطلق: نجرّب Generic Sensor API (كروم أندرويد) */
+    if (compassAbs === 0 && startGenericSensor()){
+      compassTimer = setTimeout(function(){
+        compassTimer = null;
+        if (compassState === 'active') return;
+        setCompassState(compassGot > 0 ? 'relative' : 'nosensor');
+      }, 1800);
+      return;
+    }
+    setCompassState(compassGot > 0 ? 'relative' : 'nosensor');
   }, 2200);
 }
 
 function askCompass(){
   var DOE = (typeof DeviceOrientationEvent !== 'undefined') ? DeviceOrientationEvent : null;
   if (!DOE){
-    setCompassState('nosensor');
+    if (!startGenericSensor()) { setCompassState('nosensor'); return; }
+    setCompassState('waiting');
+    compassTimer = setTimeout(function(){ if (compassState !== 'active') setCompassState('nosensor'); }, 2500);
     return;
   }
   if (typeof DOE.requestPermission === 'function'){
+    /* iOS 13+ : لازم يتندهي من ضغطة مستخدم */
     setCompassState('asking');
     var done = false;
-    DOE.requestPermission().then(function(state){
+    var p;
+    try { p = DOE.requestPermission(); } catch(e){ setCompassState('denied'); return; }
+    p.then(function(state){
       done = true;
       if (state === 'granted') startCompass();
       else setCompassState('denied');
     }).catch(function(){ done = true; setCompassState('denied'); });
-    setTimeout(function(){ if (!done) setCompassState('denied'); }, 6000);
+    setTimeout(function(){ if (!done) setCompassState('denied'); }, 8000);
   } else {
     startCompass();
   }
@@ -1382,23 +1492,19 @@ function onOrient(ev){
   if (!ev) return;
   var h = null;
   if (ev.webkitCompassHeading != null && !isNaN(ev.webkitCompassHeading)){
-    h = Number(ev.webkitCompassHeading); compassGot++; compassAbs++;
-  } else if (ev.alpha != null && ev.absolute === true){
-    h = 360 - Number(ev.alpha); compassGot++; compassAbs++;
+    h = Number(ev.webkitCompassHeading);
+    compassGot++; compassAbs++;
+  } else if (ev.alpha != null && ev.beta != null && ev.gamma != null &&
+             (ev.absolute === true || ev.type === 'deviceorientationabsolute')){
+    h = tiltHeading(Number(ev.alpha), Number(ev.beta), Number(ev.gamma));
+    compassGot++; compassAbs++;
   } else if (ev.alpha != null){
     compassGot++;
     return;
-  }
-  if (h == null || isNaN(h)) return;
-  h = ((h % 360) + 360) % 360;
-  if (qiblaHeading == null){
-    qiblaHeading = h;
   } else {
-    var d = ((h - qiblaHeading + 540) % 360) - 180;
-    qiblaHeading = ((qiblaHeading + d * 0.28) % 360 + 360) % 360;
+    return;
   }
-  if (compassState !== 'active') setCompassState('active');
-  updateCompass();
+  pushHeading(h + screenAngle());
 }
 
 function compassBoot(){
@@ -1406,18 +1512,9 @@ function compassBoot(){
   qiblaHeading = null;
   updateCompass();
   var DOE = (typeof DeviceOrientationEvent !== 'undefined') ? DeviceOrientationEvent : null;
-  if (!DOE){
-    setCompassState('nosensor');
-    return;
-  }
-  if (typeof DOE.requestPermission === 'function'){
+  if (DOE && typeof DOE.requestPermission === 'function'){
+    /* iOS: مستني ضغطة المستخدم على الزرار */
     setCompassState('idle');
-    try {
-      DOE.requestPermission().then(function(state){
-        if (state === 'granted'){ startCompass(); }
-        else { setCompassState('idle'); }
-      }).catch(function(){ setCompassState('idle'); });
-    } catch(e){ setCompassState('idle'); }
     return;
   }
   startCompass();
@@ -1482,6 +1579,8 @@ async function viewPrayer(){
     '<div class="qibla-meta">المسافة للكعبة: <b>' + kaabaDistanceKm(c.lat, c.lng).toLocaleString('ar-EG') + ' كم</b></div>' +
     '<div class="compass-state" id="compass-state">…</div>' +
     '<div class="compass-help">امسك الموبايل أفقي ولفّه على شكل رقم ٨ مرتين لحد ما السهم يثبت.</div>' +
+    '<div class="compass-manual" id="compass-manual" style="display:none"><input type="range" id="compass-slider" min="0" max="359" value="0" aria-label="الاتجاه اللي قدامك">' +
+    '<div class="muted" id="compass-manual-val">الاتجاه اللي قدامك: ٠° شمال</div></div>' +
     '<div class="row"><button class="btn ghost small" id="btn-compass">شغّل البوصلة</button>' +
     '<button class="btn ghost small" id="btn-recal">إعادة المعايرة</button></div></div></div>';
 
@@ -1536,6 +1635,17 @@ async function viewPrayer(){
     toast('بيجرّب يشغّل الأذان…');
   };
   document.getElementById('btn-compass').onclick = askCompass;
+  (function(){
+    var sl = document.getElementById('compass-slider'), lb = document.getElementById('compass-manual-val');
+    var names = ['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
+    if (!sl) return;
+    sl.oninput = function(){
+      var v = Number(sl.value);
+      qiblaHeading = v;
+      if (lb) lb.textContent = 'الاتجاه اللي قدامك: ' + v.toLocaleString('ar-EG') + '° ' + names[Math.round(v / 45) % 8];
+      updateCompass();
+    };
+  })();
   document.getElementById('btn-recal').onclick = function(){
     stopCompass();
     qiblaHeading = null;
@@ -1570,6 +1680,61 @@ async function viewPrayer(){
   }, 1000);
 }
 
+/* ==================== سبحة حبّات (مشتركة بين التسبيح والصلاة على النبي) ==================== */
+var ROS_N = 33;
+function rosaryHTML(id){
+  var cx = 150, cy = 138, R = 108, s = '';
+  s += '<circle class="ros-str" cx="' + cx + '" cy="' + cy + '" r="' + R + '"/>';
+  for (var i = 0; i < ROS_N; i++){
+    var ang = (180 + (i + 1) * 360 / (ROS_N + 1)) * Math.PI / 180;
+    var x = cx + R * Math.sin(ang), y = cy - R * Math.cos(ang);
+    s += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><g class="ros-bead"><g class="bw">' +
+         '<circle class="b" r="8.4"/><circle class="h" cx="-2.6" cy="-2.8" r="2.6"/></g></g></g>';
+  }
+  var iy = cy + R;
+  s += '<line class="ros-tassel" x1="150" y1="' + (iy + 10) + '" x2="150" y2="' + (iy + 24) + '"/>' +
+       '<g class="ros-imam" transform="translate(150 ' + iy + ')"><circle class="b" r="12.5"/><circle class="h" cx="-4" cy="-4.2" r="3.6"/></g>' +
+       '<g class="ros-small" transform="translate(150 ' + (iy + 24) + ')"><circle class="b" r="5.4"/></g>' +
+       '<g class="ros-small" transform="translate(150 ' + (iy + 36) + ')"><circle class="b" r="5"/></g>' +
+       '<path class="ros-cap" d="M143 ' + (iy + 43) + ' h14 l-2 9 h-10 z"/>';
+  for (var k = -3; k <= 3; k++){
+    s += '<line class="ros-tassel" x1="' + (150 + k * 2.2) + '" y1="' + (iy + 52) + '" x2="' + (150 + k * 4.2) + '" y2="' + (iy + 84) + '"/>';
+  }
+  s += '<text class="ros-count" x="150" y="152" text-anchor="middle">٠</text>' +
+       '<text class="ros-sub" x="150" y="180" text-anchor="middle"></text>' +
+       '<text class="ros-sub" x="150" y="201" text-anchor="middle"></text>' +
+       '<text class="ros-hint" x="150" y="226" text-anchor="middle">دوس على السبحة لتعدّ حبّة</text>';
+  return '<div class="rosary" id="' + id + '" role="button" tabindex="0" aria-label="دوس للعدّ">' +
+         '<svg viewBox="0 0 300 350" aria-hidden="true">' + s + '</svg></div>';
+}
+function rosaryPaint(id, count, pop){
+  var root = document.getElementById(id);
+  if (!root) return;
+  var filled = (count > 0 && count % ROS_N === 0) ? ROS_N : count % ROS_N;
+  var beads = root.querySelectorAll('.ros-bead');
+  for (var i = 0; i < beads.length; i++){
+    beads[i].setAttribute('class', 'ros-bead' + (i < filled ? ' on' : '') + (i === filled - 1 ? ' cur' + (pop ? ' pop' : '') : ''));
+  }
+  var n = function(v){ return Number(v).toLocaleString('ar-EG'); };
+  var cnt = root.querySelector('.ros-count');
+  if (cnt) cnt.textContent = n(count);
+  var subs = root.querySelectorAll('.ros-sub');
+  if (subs[0]) subs[0].textContent = 'الحبّة ' + n(filled) + ' من ' + n(ROS_N);
+  if (subs[1]) subs[1].textContent = 'دورات كاملة: ' + n(Math.floor(count / ROS_N));
+  if (pop && count > 0 && count % ROS_N === 0){
+    root.classList.add('flash');
+    setTimeout(function(){ root.classList.remove('flash'); }, 750);
+    if (navigator.vibrate){ try { navigator.vibrate([40, 50, 90]); } catch(e){} }
+  }
+}
+function rosaryKeys(id){
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); el.click(); }
+  });
+}
+
 /* ==================== السبحة ==================== */
 var TASBIH_PHRASES = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِلَّهِ', 'اللَّهُ أَكْبَرُ', 'لَا إِلَهَ إِلَّا اللَّهُ'];
 function getTasbih(){ var s = lsGet(LS_TASBIH, {}); return { count: s.count || 0, idx: s.idx || 0, total: s.total || 0 }; }
@@ -1580,8 +1745,7 @@ function viewTasbih(){
   var s = getTasbih();
   var h = '<div class="card"><div class="sec-title" style="margin-top:0"><span>السبحة</span></div>' +
     '<div class="tasbih-phrase" id="ph">' + TASBIH_PHRASES[s.idx % TASBIH_PHRASES.length] + '</div>' +
-    '<div class="tap-btn" id="tap"><div class="count" id="cnt">' + s.count.toLocaleString('ar-EG') + '</div>' +
-    '<div class="hint">دوس في أي مكان في الدايرة</div></div>' +
+    rosaryHTML('tap') +
     '<div class="row" style="justify-content:center; margin-top:6px">' +
       '<button class="btn ghost small" id="next-ph">الذكر اللي بعده</button>' +
       '<button class="btn ghost small" id="reset">تصفير</button>' +
@@ -1593,18 +1757,20 @@ function viewTasbih(){
     '<div class="note">العدّ محفوظ على جهازك، بيرجع زي ما هو لو قفلت التطبيق وفتحته تاني.</div>';
   app.innerHTML = h;
 
-  function paint(){
+  function paint(pop){
     var st = getTasbih();
-    document.getElementById('cnt').textContent = String(st.count);
-    document.getElementById('tot').textContent = String(st.total);
+    rosaryPaint('tap', st.count, pop === true);
+    document.getElementById('tot').textContent = st.total.toLocaleString('ar-EG');
     document.getElementById('ph').textContent = TASBIH_PHRASES[st.idx % TASBIH_PHRASES.length];
   }
+  paint();
+  rosaryKeys('tap');
   document.getElementById('tap').onclick = function(){
     var st = getTasbih();
     st.count++; st.total++;
     setTasbih(st);
     if (navigator.vibrate) { try { navigator.vibrate(14); } catch(e){} }
-    paint();
+    paint(true);
   };
   document.getElementById('next-ph').onclick = function(){
     var st = getTasbih();
@@ -1829,8 +1995,7 @@ function viewSalawat(){
   var s = getSalawat();
   var h = '<div class="card">' +
     '<div class="tasbih-phrase">صلّ على النبي ﷺ</div>' +
-    '<div class="tap-btn" id="sal-tap"><div class="count" id="sal-cnt">' + s.count.toLocaleString('ar-EG') + '</div>' +
-    '<div class="hint">دوس في أي مكان في الدايرة</div></div>' +
+    rosaryHTML('sal-tap') +
     '<div class="between" style="margin-top:10px">' +
       '<span class="muted">النهاردة</span>' +
       '<span class="nums"><b id="sal-today" style="font-family:Cairo; font-size:19px">' + s.count.toLocaleString('ar-EG') + '</b></span>' +
@@ -1867,12 +2032,14 @@ function viewSalawat(){
 
   app.innerHTML = h;
 
+  rosaryPaint('sal-tap', s.count, false);
+  rosaryKeys('sal-tap');
   document.getElementById('sal-tap').onclick = function(){
     var st = getSalawat();
     st.count++; st.total++;
     setSalawat(st);
     if (navigator.vibrate){ try { navigator.vibrate(14); } catch(e){} }
-    document.getElementById('sal-cnt').textContent = String(st.count);
+    rosaryPaint('sal-tap', st.count, true);
     document.getElementById('sal-today').textContent = String(st.count);
     document.getElementById('sal-tot').textContent = String(st.total);
   };
