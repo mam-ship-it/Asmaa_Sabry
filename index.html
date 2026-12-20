@@ -833,6 +833,19 @@ nav.tabbar button.on .lbl{opacity:1;color:var(--acc);transform:translateY(-1px)}
 nav.tabbar button.on{color:var(--acc)}
 .dock-ind{position:absolute;top:-17px;left:0;width:54px;height:54px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 28%,#fff9,var(--acc) 62%);box-shadow:0 0 0 6px rgba(3,31,25,.95),0 8px 26px var(--acc);transition:transform .55s cubic-bezier(.34,1.45,.5,1),opacity .2s}
 .dock-ind::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1.5px solid var(--acc);opacity:0;animation:ping 2.4s ease-out infinite}
+
+/* ===== تبويب التبرعات: أبرز تبويب في الشريط ===== */
+body[data-mod=challenge]{--acc:#ee8fb4}
+nav.tabbar button.hero{flex:1.5}
+nav.tabbar button.hero::before,nav.tabbar button.hero::after{content:'';position:absolute;top:-18px;left:50%;width:62px;height:62px;margin-left:-31px;border-radius:50%;z-index:-1;pointer-events:none}
+nav.tabbar button.hero::before{background:radial-gradient(circle at 35% 28%,#ffe3b8 0%,#ffa45f 45%,#ec5a2c 100%);box-shadow:0 0 0 5px rgba(3,31,25,.95),0 8px 28px rgba(255,112,52,.7);animation:heroGlow 2.2s ease-in-out infinite}
+nav.tabbar button.hero::after{border:2px solid #ffb27a;opacity:0;animation:heroPing 2.2s ease-out infinite}
+nav.tabbar button.hero svg,nav.tabbar button.hero.on svg{width:26px;height:26px;stroke:#fff;stroke-width:1.9;transform:translateY(-11px);animation:heroBeat 1.6s ease-in-out infinite;filter:drop-shadow(0 1px 2px rgba(120,30,0,.5))}
+nav.tabbar button.hero .lbl,nav.tabbar button.hero.on .lbl{opacity:1;color:#ffcf9f;font-weight:800;transform:none;font-size:11px}
+nav.tabbar button.hero.on .lbl{color:#fff}
+@keyframes heroGlow{0%,100%{box-shadow:0 0 0 5px rgba(3,31,25,.95),0 8px 22px rgba(255,112,52,.55)}50%{box-shadow:0 0 0 5px rgba(3,31,25,.95),0 8px 40px rgba(255,140,60,.98)}}
+@keyframes heroPing{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.75);opacity:0}}
+@keyframes heroBeat{0%,48%,100%{transform:translateY(-11px) scale(1)}12%{transform:translateY(-11px) scale(1.2)}24%{transform:translateY(-11px) scale(1)}36%{transform:translateY(-11px) scale(1.14)}}
 /* الصفحة الرئيسية: اليوم */
 .hm-hello{font-family:"Amiri",serif;font-size:26px;font-weight:700;color:var(--emerald);margin:2px 2px 0}
 .hm-date{color:var(--ink-soft);font-size:13.5px;margin:0 2px 14px}
@@ -966,7 +979,7 @@ html[data-theme=dark] .vis-strip b{color:#e9cd7f}
 <main id="view"></main>
 <div class="credit">تصميم د. محمد محمود</div>
 
-<nav class="tabbar"><i class="dock-ind"></i><button id="tab-home" data-hash="#/home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="lbl">اليوم</span></button><button id="tab-prayer" data-hash="#/prayer"><svg viewBox="0 0 24 24"><path d="M5 20V11a7 7 0 0 1 14 0v9M9 20v-5a3 3 0 0 1 6 0v5M12 2v2"/></svg><span class="lbl">الصلاة</span></button><button id="tab-quran" data-hash="#/quran"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/></svg><span class="lbl">القرآن</span></button><button id="tab-dhikr" data-hash="#/dhikr"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.2L21 9l-5 4.5L17.6 20 12 16.6 6.4 20 8 13.5 3 9l6.4-.8z"/></svg><span class="lbl">الذكر</span></button><button id="tab-donate" data-hash="#/"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg><span class="lbl">التبرعات</span></button></nav>
+<nav class="tabbar"><i class="dock-ind"></i><button id="tab-home" data-hash="#/home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="lbl">اليوم</span></button><button id="tab-prayer" data-hash="#/prayer"><svg viewBox="0 0 24 24"><path d="M5 20V11a7 7 0 0 1 14 0v9M9 20v-5a3 3 0 0 1 6 0v5M12 2v2"/></svg><span class="lbl">الصلاة</span></button><button id="tab-donate" class="hero" data-hash="#/"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg><span class="lbl">التبرعات</span></button><button id="tab-quran" data-hash="#/quran"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/></svg><span class="lbl">القرآن</span></button><button id="tab-dhikr" data-hash="#/dhikr"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.2L21 9l-5 4.5L17.6 20 12 16.6 6.4 20 8 13.5 3 9l6.4-.8z"/></svg><span class="lbl">الذكر</span></button><button id="tab-challenge" data-hash="#/challenge"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="lbl">التحدّي</span></button></nav>
 <div id="banner"></div>
 <div id="sheet"></div>
 <div id="toast"></div>
@@ -3491,7 +3504,7 @@ function chShare(c, counts){
   var lines = ['تحدّي الخير: ' + c.name, 'كود التحدي: ' + c.code,
     'المدة: ' + chAr(c.days) + ' يوم — ' + (chDaysLeft(c) ? 'فاضل ' + chAr(chDaysLeft(c)) + ' يوم' : 'خلص'),
     'أعمالي: ' + chAr(chTotal(counts)) + ' عمل'];
-  var txt = lines.join('\n') + '\nافتح تطبيق سنابل الخير ← تبويب التبرعات ← تحدّي الخير، وادخل بالكود.';
+  var txt = lines.join('\n') + '\nافتح تطبيق سنابل الخير ← تبويب التحدّي، وادخل بالكود.';
   var url = 'https://wa.me/?text=' + encodeURIComponent(txt);
   window.open(url, '_blank');
 }
@@ -3547,7 +3560,7 @@ function viewChallenge(){
         '<div class="muted" style="margin-top:8px">الكود بيتبعت للزمايل، وكل واحد بيسجل أعماله بنفسه. مفيش فلوس في الترتيب، ومفيش بيانات شخصية بتتبعت.</div>' +
       '</div>';
 
-    document.getElementById('ch-back').onclick = function(){ go('#/'); };
+    document.getElementById('ch-back').onclick = function(){ go('#/home'); };
     document.getElementById('ch-create').onclick = async function(){
       var nm = (document.getElementById('ch-me').value || '').trim();
       var cn = (document.getElementById('ch-name').value || '').trim();
@@ -3617,7 +3630,7 @@ function viewChallenge(){
       '<button class="btn ghost" id="ch-exit">اخرج من التحدي</button></div>' +
     '<div class="note">الترتيب بالأعمال مش بالفلوس، ومفيش أي بيانات شخصية بتتبعت — بس الاسم اللي كتبته والعدادات.</div>';
 
-  document.getElementById('ch-back2').onclick = function(){ go('#/'); };
+  document.getElementById('ch-back2').onclick = function(){ go('#/home'); };
   document.getElementById('ch-share').onclick = function(){ chShare(c, counts); };
   document.getElementById('ch-exit').onclick = function(){
     if (!confirm('متأكد إنك عايز تخرج من التحدي؟ العداد بتاعك هيفضل محفوظ.')) return;
@@ -4401,10 +4414,6 @@ async function viewDonations(){
     }
     var html = '';
     html += '<div class="verse">حَبَّةٌ أَنْبَتَتْ سَبْعَ سَنَابِلَ</div>';
-    html += '<div class="card click" onclick="go(\'#/challenge\')"><div class="between">' +
-      '<div><div class="muted">بين الزمايل</div><h2 style="margin:2px 0 0">تحدّي الخير</h2>' +
-      '<div class="muted">اعمل تحدي، ابعت الكود، وشوف الترتيب بالأعمال</div></div>' +
-      '<div class="q-badge">افتح</div></div></div>';
     if (!cases.length){
       html += '<div class="card"><div class="empty">مفيش حالات لسه.' +
         '<br><span class="muted">لو انت المسؤول، ادخل وضع المسؤول من الإعدادات وأضف أول حالة.</span></div></div>';
@@ -4539,7 +4548,7 @@ var TABMAP = { occasions:'home', settings:'' };
 function paintNav(active){
   var a = TABMAP.hasOwnProperty(active) ? TABMAP[active] : active;
   document.body.setAttribute('data-mod', a || 'settings');
-  ['home','prayer','quran','dhikr','donate'].forEach(function(id){
+  ['home','prayer','quran','dhikr','donate','challenge'].forEach(function(id){
     var b = document.getElementById('tab-' + id);
     if (b) b.classList.toggle('on', id === a);
   });
@@ -4567,7 +4576,7 @@ function route0(){
   if (h === '#/mushaf/index'){ paintNav('quran'); return viewMushafIndex(); }
   if (h === '#/duas'){ paintNav('dhikr'); return viewDuas(); }
   if (h === '#/ramadan'){ paintNav('occasions'); return viewRamadan(); }
-  if (h === '#/challenge'){ paintNav('donate'); return viewChallenge(); }
+  if (h === '#/challenge'){ paintNav('challenge'); return viewChallenge(); }
   if (h === '#/today'){ paintNav('home'); return viewToday(0); }
   var tm2 = h.match(/^#\/today\/(-?\d+)$/);
   if (tm2){ paintNav('home'); return viewToday(Number(tm2[1])); }
@@ -4687,7 +4696,7 @@ function moveDockInd(){
   var nav = document.querySelector('nav.tabbar'); if (!nav) return;
   var ind = nav.querySelector('.dock-ind'), b = nav.querySelector('button.on');
   if (!ind) return;
-  if (!b){ ind.style.opacity = 0; return; }
+  if (!b || b.classList.contains('hero')){ ind.style.opacity = 0; return; }
   var r = b.getBoundingClientRect(), n = nav.getBoundingClientRect();
   ind.style.opacity = 1;
   ind.style.transform = 'translateX(' + Math.round(r.left - n.left + r.width / 2 - 27) + 'px)';
